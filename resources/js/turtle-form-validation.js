@@ -6,6 +6,26 @@ document.querySelectorAll('form[data-turtle-form]').forEach(form => {
         'short_description', 'intro_description', 'full_description', 'image',
     ];
     const fields = names.map(name => form.elements.namedItem(name)).filter(Boolean);
+    // Счётчик символов для каждого описания (лимит задан в maxlength).
+    form.querySelectorAll('textarea[data-description-start]').forEach(field => {
+        const counter = form.querySelector('[data-description-counter="' + field.name + '"]');
+
+        if (!counter) {
+            return;
+        }
+
+        const updateCounter = () => {
+            const count = field.value.length;
+            counter.textContent = 'Символов: ' + count.toLocaleString('ru-RU')
+                + ' / ' + field.maxLength.toLocaleString('ru-RU');
+            counter.classList.toggle('text-danger', count > field.maxLength);
+        };
+
+        // Обновление работает и при печати, и при вставке текста.
+        field.addEventListener('input', updateCounter);
+        updateCounter(); // Заполненные значения при редактировании или после ошибки.
+    });
+
     const touched = new Set();
     let uniquenessVersion = 0;
     let submitting = false;

@@ -30,6 +30,49 @@ class TurtleFormValidationTest extends TestCase
         ];
     }
 
+    public function test_description_fields_have_correct_character_limits_and_counters(): void
+    {
+        $turtle = auth()->user()->turtles()->create($this->validData());
+
+        foreach ([route('turtles.create'), route('turtles.edit', $turtle)] as $url) {
+            $response = $this->get($url)->assertOk();
+
+            foreach ([
+                'short_description' => 2000,
+                'intro_description' => 5000,
+                'full_description' => 10000,
+            ] as $field => $limit) {
+                $response->assertSee('maxlength="' . $limit . '"', false)
+                    ->assertSee('data-description-counter="' . $field . '"', false);
+            }
+        }
+    }
+
+    public function test_description_maximum_length_is_enforced_on_create_and_edit(): void
+    {
+        $turtle = auth()->user()->turtles()->create($this->validData());
+
+        foreach ([
+            'short_description' => 2000,
+            'intro_description' => 5000,
+            'full_description' => 10000,
+        ] as $field => $limit) {
+            // Начинается с буквы, поэтому проверяется именно ограничение длины.
+            $invalid = array_merge($this->validData(), [
+                'scientific_name' => 'Testudo graeca',
+                $field => str_repeat('А', $limit + 1),
+            ]);
+
+            $this->post(route('turtles.store'), $invalid)
+                ->assertSessionHasErrors($field);
+
+            $this->put(route('turtles.update', $turtle), $invalid)
+                ->assertSessionHasErrors($field);
+        }
+
+        $this->assertDatabaseCount('turtles', 1);
+    }
+
     public function test_both_forms_enable_blur_validation(): void
     {
         $turtle = auth()->user()->turtles()->create($this->validData());

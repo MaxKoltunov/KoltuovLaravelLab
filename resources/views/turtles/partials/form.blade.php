@@ -56,6 +56,7 @@
         <textarea name="short_description" id="short_description" data-description-start="true"
                   class="form-control @error('short_description') is-invalid @enderror"
                   rows="3" maxlength="2000" required>{{ old('short_description', $turtle?->short_description ?? '') }}</textarea>
+        <div class="form-text text-end" data-description-counter="short_description" aria-live="polite">Символов: 0 / 2 000</div>
         @error('short_description') <div class="invalid-feedback">{{ $message }}</div> @enderror
     </div>
 
@@ -64,6 +65,7 @@
         <textarea name="intro_description" id="intro_description" data-description-start="true"
                   class="form-control @error('intro_description') is-invalid @enderror"
                   rows="3" maxlength="5000" required>{{ old('intro_description', $turtle?->intro_description ?? '') }}</textarea>
+        <div class="form-text text-end" data-description-counter="intro_description" aria-live="polite">Символов: 0 / 5 000</div>
         @error('intro_description') <div class="invalid-feedback">{{ $message }}</div> @enderror
     </div>
 
@@ -72,6 +74,7 @@
         <textarea name="full_description" id="full_description" data-description-start="true"
                   class="form-control @error('full_description') is-invalid @enderror"
                   rows="6" maxlength="10000" required>{{ old('full_description', $turtle?->full_description ?? '') }}</textarea>
+        <div class="form-text text-end" data-description-counter="full_description" aria-live="polite">Символов: 0 / 10 000</div>
         @error('full_description') <div class="invalid-feedback">{{ $message }}</div> @enderror
     </div>
 
