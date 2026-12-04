@@ -15,7 +15,7 @@
                              'border-bottom' => ! $isFriend,
                              'friend-comment bg-success-subtle border border-success-subtle rounded p-3' => $isFriend,
                          ])>
-                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
                         <div>
                             @auth
                                 <a href="{{ route('users.turtles', $comment->user) }}"
@@ -31,21 +31,25 @@
                                 </span>
                             @endif
                         </div>
-                        <time datetime="{{ $comment->created_at->toIso8601String() }}" class="small text-muted">
-                            {{ $comment->created_at->format('d.m.Y H:i') }}
-                        </time>
+                        <div class="d-flex flex-column align-items-end gap-1">
+                            <time datetime="{{ $comment->created_at->toIso8601String() }}" class="small text-muted">
+                                {{ $comment->created_at->format('d.m.Y H:i') }}
+                            </time>
+                            @can('comments.delete', $comment)
+                                <form method="POST" action="{{ route('comments.destroy', $comment) }}"
+                                      data-confirm="Вы уверены?" class="m-0">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2 small"
+                                            aria-label="Удалить комментарий">
+                                        Удалить
+                                    </button>
+                                </form>
+                            @endcan
+                        </div>
                     </div>
                     <p class="mb-0 text-break" style="white-space: pre-wrap;">{{ $comment->text }}</p>
-                    @can('comments.delete', $comment)
-                        <form method="POST" action="{{ route('comments.destroy', $comment) }}"
-                              class="mt-2" data-confirm="Вы уверены?">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="btn btn-sm btn-outline-danger">
-                                Удалить комментарий
-                            </button>
-                        </form>
-                    @endcan
+
                 </article>
             @empty
                 <p class="text-muted">Комментариев пока нет.</p>

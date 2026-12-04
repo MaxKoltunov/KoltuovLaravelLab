@@ -118,7 +118,8 @@ class CommentDeleteTest extends TestCase
         $this->actingAs($author)->get(route('turtles.show', $turtle))
             ->assertOk()
             ->assertSee($buttonUrl)
-            ->assertSee('Удалить комментарий')
+            ->assertSee('aria-label="Удалить комментарий"', false)
+            ->assertSee('btn btn-sm btn-outline-danger py-0 px-2 small', false)
             ->assertSee('data-confirm="Вы уверены?"', false);
 
         $this->actingAs($admin)->get(route('turtles.show', $turtle))
