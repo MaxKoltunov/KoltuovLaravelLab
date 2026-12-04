@@ -30,9 +30,9 @@ class TurtleRequest extends FormRequest
         }
 
         return [
-            'name' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255', 'regex:/\A[А-Яа-яЁё]+(?: [А-Яа-яЁё]+)*\z/u'],
             'scientific_name' => [
-                'required', 'string', 'max:255',
+                'required', 'string', 'max:255', 'regex:/\A[A-Za-z]+(?: [A-Za-z]+)*\z/',
                 $scientificName,
             ],
             'category' => ['required', Rule::in(['Морская', 'Пресноводная', 'Сухопутная'])],
@@ -47,6 +47,8 @@ class TurtleRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'name.regex' => 'Название черепахи может содержать только русские буквы и пробелы, без цифр.',
+            'scientific_name.regex' => 'Латинское название может содержать только латинские буквы и пробелы, без цифр.',
             'scientific_name.unique' => 'Черепаха с таким латинским названием уже существует.',
             'image.image' => 'Выберите файл изображения.',
             'image.mimes' => 'Допустимы только JPG, PNG и WebP.',

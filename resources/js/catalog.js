@@ -1,4 +1,5 @@
 import { Popover, Toast } from 'bootstrap';
+import './turtle-name-validation';
 
 // Подсказки с определениями терминов на детальных страницах.
 document.querySelectorAll('[data-bs-toggle="popover"]').forEach(
