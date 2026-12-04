@@ -41,20 +41,10 @@ document.querySelectorAll('form[data-trash-management]').forEach(form => {
             return;
         }
 
-        if (action === 'delete_selected') {
-            if (!window.confirm(
-                `Окончательно удалить выбранные записи (${selectedCount})? Восстановить их будет невозможно.`
-            )) {
-                event.preventDefault();
-            }
-        }
-
-        if (action === 'delete_all') {
-            if (!window.confirm(
-                `Окончательно удалить ВСЕ записи в корзине (${items.length})? Это действие нельзя отменить.`
-            )) {
-                event.preventDefault();
-            }
+        // Подтверждение удаления и массового восстановления.
+        if (['delete_selected', 'delete_all', 'restore_all'].includes(action)
+            && !window.confirm('Вы уверены?')) {
+            event.preventDefault();
         }
     });
 

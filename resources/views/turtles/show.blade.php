@@ -93,7 +93,7 @@
                     @can('turtles.delete', $turtle)
                     <form action="{{ route('turtles.destroy', $turtle) }}"
                           method="POST"
-                          onsubmit="return confirm('Вы действительно хотите удалить эту черепаху из каталога?')">
+                          onsubmit="return confirm('Вы уверены?')">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="btn btn-outline-danger">
