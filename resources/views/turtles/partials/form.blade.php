@@ -2,7 +2,7 @@
 <div class="row g-3">
     <div class="col-md-6">
         <label for="name" class="form-label">Название черепахи *</label>
-        <input type="text" name="name" id="name"
+        <input type="text" name="name" id="name" data-allowed-alphabet="cyrillic"
                class="form-control @error('name') is-invalid @enderror"
                value="{{ old('name', $turtle?->name ?? '') }}"
                maxlength="255" required
@@ -14,7 +14,7 @@
 
     <div class="col-md-6">
         <label for="scientific_name" class="form-label">Латинское название *</label>
-        <input type="text" name="scientific_name" id="scientific_name"
+        <input type="text" name="scientific_name" id="scientific_name" data-allowed-alphabet="latin"
                class="form-control @error('scientific_name') is-invalid @enderror"
                value="{{ old('scientific_name', $turtle?->scientific_name ?? '') }}"
                maxlength="255" required

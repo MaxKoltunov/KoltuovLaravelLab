@@ -30,7 +30,9 @@ class TurtleNameValidationTest extends TestCase
             $this->get($url)
                 ->assertOk()
                 ->assertSee('pattern="[А-Яа-яЁё]+( [А-Яа-яЁё]+)*"', false)
-                ->assertSee('pattern="[A-Za-z]+( [A-Za-z]+)*"', false);
+                ->assertSee('pattern="[A-Za-z]+( [A-Za-z]+)*"', false)
+                ->assertSee('data-allowed-alphabet="cyrillic"', false)
+                ->assertSee('data-allowed-alphabet="latin"', false);
         }
     }
 
