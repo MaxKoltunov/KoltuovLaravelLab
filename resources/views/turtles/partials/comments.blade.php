@@ -15,29 +15,36 @@
                              'border-bottom' => ! $isFriend,
                              'friend-comment bg-success-subtle border border-success-subtle rounded p-3' => $isFriend,
                          ])>
-                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
-                        <div>
-                            @auth
-                                <a href="{{ route('users.turtles', $comment->user) }}"
-                                   class="fw-semibold text-decoration-none">{{ $comment->user->name }}</a>
-                            @else
-                                <span class="fw-semibold">{{ $comment->user->name }}</span>
-                            @endauth
-                            <span class="small text-muted">{{ '@'.$comment->user->username }}</span>
-                            @if ($isFriend)
-                                <span class="badge text-bg-success ms-1">
-                                    <i class="fa-solid fa-user-check" aria-hidden="true"></i>
-                                    Друг
-                                </span>
-                            @endif
+                    <div class="row g-2 align-items-start">
+                        {{-- Левая колонка: имя и текст комментария без лишнего отступа. --}}
+                        <div class="col">
+                            <div>
+                                @auth
+                                    <a href="{{ route('users.turtles', $comment->user) }}"
+                                       class="fw-semibold text-decoration-none">{{ $comment->user->name }}</a>
+                                @else
+                                    <span class="fw-semibold">{{ $comment->user->name }}</span>
+                                @endauth
+                                <span class="small text-muted">{{ '@'.$comment->user->username }}</span>
+                                @if ($isFriend)
+                                    <span class="badge text-bg-success ms-1">
+                                        <i class="fa-solid fa-user-check" aria-hidden="true"></i>
+                                        Друг
+                                    </span>
+                                @endif
+                            </div>
+                            <p class="mt-2 mb-0 text-break" style="white-space: pre-wrap;">{{ $comment->text }}</p>
                         </div>
-                        <div class="d-flex flex-column align-items-end gap-1">
-                            <time datetime="{{ $comment->created_at->toIso8601String() }}" class="small text-muted">
+
+                        {{-- Правая колонка: дата и компактная кнопка под ней. --}}
+                        <div class="col-auto text-end">
+                            <time datetime="{{ $comment->created_at->toIso8601String() }}"
+                                  class="d-block small text-muted">
                                 {{ $comment->created_at->format('d.m.Y H:i') }}
                             </time>
                             @can('comments.delete', $comment)
                                 <form method="POST" action="{{ route('comments.destroy', $comment) }}"
-                                      data-confirm="Вы уверены?" class="m-0">
+                                      data-confirm="Вы уверены?" class="mt-1">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2 small"
@@ -48,7 +55,6 @@
                             @endcan
                         </div>
                     </div>
-                    <p class="mb-0 text-break" style="white-space: pre-wrap;">{{ $comment->text }}</p>
 
                 </article>
             @empty
