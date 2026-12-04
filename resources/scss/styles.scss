@@ -301,3 +301,15 @@ body {
         max-width: 20%;
     }
 }
+
+// Валидное поле в форме черепахи: зелёная рамка без галочки Bootstrap.
+// Собственный класс сохраняет обычную стрелку в поле выбора категории.
+form[data-turtle-form] .turtle-is-valid {
+    border-color: var(--bs-form-valid-border-color, #198754);
+
+    &:focus {
+        border-color: var(--bs-form-valid-border-color, #198754);
+        box-shadow: 0 0 0 .25rem rgba(25, 135, 84, .25);
+    }
+}
+

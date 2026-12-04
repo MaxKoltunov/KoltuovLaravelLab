@@ -38,7 +38,7 @@ document.querySelectorAll('form[data-turtle-form]').forEach(form => {
 
         const invalid = kind === 'error';
         field.classList.toggle('is-invalid', invalid);
-        field.classList.toggle('is-valid', kind === 'valid' && !!field.value.trim());
+        field.classList.toggle('turtle-is-valid', kind === 'valid' && !!field.value.trim());
         field.setCustomValidity(invalid ? message : '');
 
         if (invalid) {
