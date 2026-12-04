@@ -32,6 +32,10 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('comments.create', fn (User $user, Turtle $turtle): bool =>
             ! $turtle->trashed());
 
+        // Автор удаляет собственный комментарий, администратор — любой.
+        Gate::define('comments.delete', fn (User $user, \App\Models\Comment $comment): bool =>
+            $user->isAdmin() || $comment->user_id === $user->id);
+
         Gate::define('turtles.update', fn (User $user, Turtle $turtle): bool =>
             ! $turtle->trashed() && ($user->isAdmin() || $turtle->user_id === $user->id));
 

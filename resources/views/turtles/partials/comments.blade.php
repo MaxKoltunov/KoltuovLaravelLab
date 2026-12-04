@@ -36,6 +36,16 @@
                         </time>
                     </div>
                     <p class="mb-0 text-break" style="white-space: pre-wrap;">{{ $comment->text }}</p>
+                    @can('comments.delete', $comment)
+                        <form method="POST" action="{{ route('comments.destroy', $comment) }}"
+                              class="mt-2" data-confirm="Вы уверены?">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                Удалить комментарий
+                            </button>
+                        </form>
+                    @endcan
                 </article>
             @empty
                 <p class="text-muted">Комментариев пока нет.</p>

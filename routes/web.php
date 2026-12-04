@@ -15,6 +15,7 @@ Route::resource('turtles', TurtleController::class)
 
 Route::middleware('auth')->group(function () {
     Route::post('turtles/{turtle}/comments', [CommentController::class, 'store'])->name('comments.store');
+    Route::delete('comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
 
     Route::get('users', [UserController::class, 'index'])->name('users.index');
     Route::get('friends', [UserController::class, 'friends'])->name('friends.index');
