@@ -8,7 +8,7 @@
 
 @can('turtles.force-delete', $turtle)
     <form method="POST" action="{{ route('turtles.force-delete', $turtle) }}"
-          onsubmit="return confirm('Вы уверены?')">
+          data-confirm="Вы уверены?">
         @csrf
         @method('DELETE')
         <button type="submit" class="btn btn-danger">Удалить навсегда</button>

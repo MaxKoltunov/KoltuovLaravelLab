@@ -41,11 +41,7 @@ document.querySelectorAll('form[data-trash-management]').forEach(form => {
             return;
         }
 
-        // Подтверждение удаления и массового восстановления.
-        if (['delete_selected', 'delete_all', 'restore_all'].includes(action)
-            && !window.confirm('Вы уверены?')) {
-            event.preventDefault();
-        }
+        // Подтверждение выполняет общая Bootstrap-модалка (confirmation-modal.js).
     });
 
     updateSelection();

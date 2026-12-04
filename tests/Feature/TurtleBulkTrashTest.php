@@ -32,6 +32,27 @@ class TurtleBulkTrashTest extends TestCase
         ]);
     }
 
+    public function test_trash_uses_russian_titled_confirmation_modal(): void
+    {
+        $owner = User::factory()->create();
+        $turtle = $this->turtle($owner, 'Alpha');
+        $turtle->delete();
+
+        $this->actingAs($this->admin());
+
+        $this->get(route('turtles.trash'))
+            ->assertOk()
+            ->assertSee('id="confirmationModalTitle">Предупреждение', false)
+            ->assertSee('id="confirmationModalMessage">Вы уверены?', false)
+            ->assertSee('name="action" value="restore_all" data-confirm="Вы уверены?"', false)
+            ->assertSee('name="action" value="delete_all" data-confirm="Вы уверены?"', false)
+            ->assertSee('name="action" value="delete_selected" data-confirm="Вы уверены?"', false);
+
+        $this->get(route('turtles.show', $turtle))
+            ->assertOk()
+            ->assertSee('data-confirm="Вы уверены?"', false);
+    }
+
     public function test_admin_sees_selection_and_all_four_actions_in_trash(): void
     {
         $owner = User::factory()->create();

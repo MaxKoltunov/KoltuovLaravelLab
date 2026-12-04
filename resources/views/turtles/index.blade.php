@@ -47,15 +47,15 @@
                                 class="btn btn-outline-success" data-requires-selection disabled>
                             Восстановить выбранные
                         </button>
-                        <button type="submit" name="action" value="delete_selected"
+                        <button type="submit" name="action" value="delete_selected" data-confirm="Вы уверены?"
                                 class="btn btn-outline-danger" data-requires-selection disabled>
                             Удалить выбранные навсегда
                         </button>
-                        <button type="submit" name="action" value="restore_all"
+                        <button type="submit" name="action" value="restore_all" data-confirm="Вы уверены?"
                                 class="btn btn-success" @disabled($turtles->isEmpty())>
                             Восстановить все
                         </button>
-                        <button type="submit" name="action" value="delete_all"
+                        <button type="submit" name="action" value="delete_all" data-confirm="Вы уверены?"
                                 class="btn btn-danger" @disabled($turtles->isEmpty())>
                             Удалить все навсегда
                         </button>

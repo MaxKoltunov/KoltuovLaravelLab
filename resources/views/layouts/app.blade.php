@@ -16,6 +16,8 @@
 
         @include('layouts.partials.footer')
 
+        @include('layouts.partials.confirmation-modal')
+
         @if ($showCatalogActions ?? false)
             @include('layouts.partials.upload-toast')
         @endif
