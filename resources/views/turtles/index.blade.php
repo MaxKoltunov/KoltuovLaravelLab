@@ -18,6 +18,53 @@
             <p>Мягко удалённые объекты всех пользователей.</p>
             <a href="{{ route('turtles.index') }}" class="btn btn-outline-primary">Общий каталог</a>
         </section>
+
+        <form method="POST" action="{{ route('turtles.trash.bulk') }}"
+              data-trash-management class="mb-4">
+            @csrf
+
+            @error('ids')
+                <div class="alert alert-danger" role="alert">{{ $message }}</div>
+            @enderror
+            @error('action')
+                <div class="alert alert-danger" role="alert">{{ $message }}</div>
+            @enderror
+
+            <div class="card family-content mb-3">
+                <div class="card-body d-flex flex-column gap-3">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <label class="form-check d-flex align-items-center gap-2 m-0">
+                            <input type="checkbox" class="form-check-input m-0"
+                                   data-trash-select-all @disabled($turtles->isEmpty())>
+                            <span class="form-check-label">Выбрать все</span>
+                        </label>
+                        <span class="text-muted small" data-trash-selection-count aria-live="polite">
+                            Выбрано: 0 из {{ $turtles->count() }}
+                        </span>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="submit" name="action" value="restore_selected"
+                                class="btn btn-outline-success" data-requires-selection disabled>
+                            Восстановить выбранные
+                        </button>
+                        <button type="submit" name="action" value="delete_selected"
+                                class="btn btn-outline-danger" data-requires-selection disabled>
+                            Удалить выбранные навсегда
+                        </button>
+                        <button type="submit" name="action" value="restore_all"
+                                class="btn btn-success" @disabled($turtles->isEmpty())>
+                            Восстановить все
+                        </button>
+                        <button type="submit" name="action" value="delete_all"
+                                class="btn btn-danger" @disabled($turtles->isEmpty())>
+                            Удалить все навсегда
+                        </button>
+                    </div>
+                    <p class="text-muted small mb-0">
+                        Окончательное удаление необратимо. Действия применяются только к записям в корзине.
+                    </p>
+                </div>
+            </div>
     @elseif (isset($catalogUser))
         <section class="family-info">
             <a href="{{ route('users.index') }}" class="d-inline-block mb-3 text-decoration-none">
@@ -98,6 +145,19 @@
             <div class="col">
                 <article class="card h-100">
 
+                    @if ($trashOnly ?? false)
+                        <div class="card-body pb-0">
+                            <div class="form-check">
+                                <input type="checkbox" class="form-check-input" name="ids[]"
+                                       value="{{ $turtle->id }}" id="trash-item-{{ $turtle->id }}"
+                                       data-trash-item>
+                                <label class="form-check-label" for="trash-item-{{ $turtle->id }}">
+                                    Выбрать: {{ $turtle->name }}
+                                </label>
+                            </div>
+                        </div>
+                    @endif
+
                     <div class="card__image-wrapper">
                         <span class="card__badge">{{ $turtle->category }}</span>
 
@@ -156,7 +216,9 @@
         @empty
             <div class="col-12">
                 <div class="alert alert-info">
-                    @if ($feedOnly ?? false)
+                    @if ($trashOnly ?? false)
+                        Корзина пуста.
+                    @elseif ($feedOnly ?? false)
                         В ленте пока нет черепах друзей.
                         <a href="{{ route('users.index') }}">Добавьте друзей</a>, чтобы видеть их новые записи.
                     @else
@@ -167,4 +229,8 @@
         @endforelse
 
     </div>
+
+    @if ($trashOnly ?? false)
+        </form>
+    @endif
 @endsection

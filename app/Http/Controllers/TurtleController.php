@@ -7,6 +7,8 @@ use App\Models\Turtle;
 use App\Services\TurtleImageService;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class TurtleController extends Controller
 {
@@ -178,6 +180,85 @@ class TurtleController extends Controller
             'turtles' => $turtles,
             'trashOnly' => true,
         ]);
+    }
+
+    /**
+     * Массовое управление корзиной. Только администратор может работать
+     * с мягко удалёнными записями всех пользователей.
+     */
+    public function bulkTrash(Request $request)
+    {
+        Gate::authorize('turtles.view-deleted');
+
+        $selectedActions = ['restore_selected', 'delete_selected'];
+        $allowedActions = [...$selectedActions, 'restore_all', 'delete_all'];
+
+        $validated = $request->validate([
+            'action' => ['required', Rule::in($allowedActions)],
+            'ids' => [
+                Rule::requiredIf(fn () => in_array($request->input('action'), $selectedActions, true)),
+                'array',
+                'min:1',
+            ],
+            'ids.*' => ['required', 'integer', 'min:1', 'distinct'],
+        ], [
+            'ids.required' => 'Выберите хотя бы одну черепаху.',
+            'ids.min' => 'Выберите хотя бы одну черепаху.',
+            'ids.array' => 'Некорректный список выбранных черепах.',
+        ]);
+
+        $action = $validated['action'];
+        $selected = in_array($action, $selectedActions, true);
+        $restore = str_starts_with($action, 'restore');
+
+        $query = Turtle::onlyTrashed();
+        if ($selected) {
+            $ids = array_map('intval', $validated['ids']);
+            $query->whereIn('id', $ids);
+        }
+
+        // Получаем модели, а не используем массовый UPDATE / DELETE:
+        // это сохраняет проверки прав, уникальности и события Eloquent.
+        $turtles = $query->orderBy('id')->get();
+
+        if ($selected && $turtles->count() !== count($ids)) {
+            return redirect()->route('turtles.trash')->withErrors([
+                'ids' => 'Некоторые выбранные черепахи уже отсутствуют в корзине. Обновите страницу.',
+            ]);
+        }
+
+        $processed = 0;
+        $skipped = 0;
+
+        foreach ($turtles as $turtle) {
+            // Отдельно проверяем право на каждую запись.
+            Gate::authorize($restore ? 'turtles.restore' : 'turtles.force-delete', $turtle);
+
+            if ($restore) {
+                try {
+                    $turtle->restore();
+                    $processed++;
+                } catch (ValidationException $exception) {
+                    // Например, название уже занято другой активной черепахой.
+                    $skipped++;
+                }
+            } else {
+                $turtle->forceDelete();
+                $processed++;
+            }
+        }
+
+        $message = $restore
+            ? "Восстановлено черепах: {$processed}."
+            : "Окончательно удалено черепах: {$processed}.";
+
+        $redirect = redirect()->route('turtles.trash')->with('success', $message);
+
+        if ($skipped) {
+            $redirect->with('warning', "Не удалось восстановить черепах: {$skipped}. Проверьте совпадающие латинские названия.");
+        }
+
+        return $redirect;
     }
 
     public function restore(Turtle $turtle)

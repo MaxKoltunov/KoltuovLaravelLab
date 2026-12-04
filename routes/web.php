@@ -24,6 +24,8 @@ Route::middleware('auth')->group(function () {
     Route::get('users/{user:username}/turtles', [UserController::class, 'turtles'])->name('users.turtles');
 
     Route::get('admin/turtles/trash', [TurtleController::class, 'trash'])->name('turtles.trash');
+    Route::post('admin/turtles/trash/bulk', [TurtleController::class, 'bulkTrash'])
+        ->name('turtles.trash.bulk');
     Route::patch('turtles/{turtle}/restore', [TurtleController::class, 'restore'])
         ->withTrashed()->name('turtles.restore');
     Route::delete('turtles/{turtle}/force', [TurtleController::class, 'forceDelete'])
