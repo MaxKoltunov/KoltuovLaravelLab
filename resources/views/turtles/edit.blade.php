@@ -21,7 +21,7 @@
                     </div>
                 @endif
 
-                <form action="{{ route('turtles.update', $turtle) }}"
+                <form data-turtle-form="true" action="{{ route('turtles.update', $turtle) }}"
                       method="POST" enctype="multipart/form-data">
                     @csrf
                     @method('PUT')

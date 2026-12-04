@@ -122,6 +122,36 @@ class TurtleController extends Controller
     }
 
     /**
+     * Проверка уникальности латинского названия при выходе из поля формы.
+     * Окончательная проверка всё равно выполняется в TurtleRequest при сохранении.
+     */
+    public function checkScientificName(Request $request, ?Turtle $turtle = null)
+    {
+        if ($turtle) {
+            Gate::authorize('turtles.update', $turtle);
+        } else {
+            Gate::authorize('turtles.create');
+        }
+
+        $validated = $request->validate([
+            'scientific_name' => [
+                'required', 'string', 'max:255',
+                'regex:/\\A[A-Za-z]+(?: [A-Za-z]+)*\\z/',
+            ],
+        ]);
+
+        $query = Turtle::where('scientific_name', $validated['scientific_name']);
+
+        // Собственное название разрешено при редактировании.
+        if ($turtle) {
+            $query->where('id', '!=', $turtle->getKey());
+        }
+
+        // SoftDeletes автоматически исключает удалённые записи.
+        return response()->json(['available' => ! $query->exists()]);
+    }
+
+    /**
      * Remove the specified resource from storage.
      */
     public function destroy(Turtle $turtle)

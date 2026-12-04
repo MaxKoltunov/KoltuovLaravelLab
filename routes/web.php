@@ -29,6 +29,11 @@ Route::middleware('auth')->group(function () {
     Route::delete('turtles/{turtle}/force', [TurtleController::class, 'forceDelete'])
         ->withTrashed()->name('turtles.force-delete');
 
+    // AJAX-проверка латинского названия до отправки формы.
+    // Доступна только авторизованным пользователям; редактирование проверяется через Gate.
+    Route::get('turtles/check-scientific-name/{turtle?}', [TurtleController::class, 'checkScientificName'])
+        ->name('turtles.check-scientific-name');
+
     // Статический /turtles/create должен быть объявлен до /turtles/{turtle}.
     Route::resource('turtles', TurtleController::class)
         ->only(['create', 'store', 'edit', 'update', 'destroy']);

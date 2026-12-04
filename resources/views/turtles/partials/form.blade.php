@@ -15,6 +15,7 @@
     <div class="col-md-6">
         <label for="scientific_name" class="form-label">Латинское название *</label>
         <input type="text" name="scientific_name" id="scientific_name" data-allowed-alphabet="latin"
+               data-check-url="{{ route('turtles.check-scientific-name', $turtle ? ['turtle' => $turtle] : []) }}"
                class="form-control @error('scientific_name') is-invalid @enderror"
                value="{{ old('scientific_name', $turtle?->scientific_name ?? '') }}"
                maxlength="255" required
@@ -44,13 +45,15 @@
         <label for="catalogued_at" class="form-label">Дата добавления в каталог</label>
         <input type="date" name="catalogued_at" id="catalogued_at"
                class="form-control @error('catalogued_at') is-invalid @enderror"
-               value="{{ old('catalogued_at', $turtle?->catalogued_at?->format('Y-m-d') ?? today()->toDateString()) }}">
+               value="{{ old('catalogued_at', $turtle?->catalogued_at?->format('Y-m-d') ?? today()->toDateString()) }}"
+               max="{{ today()->toDateString() }}">
         @error('catalogued_at') <div class="invalid-feedback">{{ $message }}</div> @enderror
     </div>
 
+    {{-- Первым значащим символом описания должна быть буква или цифра. --}}
     <div class="col-12">
         <label for="short_description" class="form-label">Краткое описание *</label>
-        <textarea name="short_description" id="short_description"
+        <textarea name="short_description" id="short_description" data-description-start="true"
                   class="form-control @error('short_description') is-invalid @enderror"
                   rows="3" maxlength="2000" required>{{ old('short_description', $turtle?->short_description ?? '') }}</textarea>
         @error('short_description') <div class="invalid-feedback">{{ $message }}</div> @enderror
@@ -58,7 +61,7 @@
 
     <div class="col-12">
         <label for="intro_description" class="form-label">Вводное описание *</label>
-        <textarea name="intro_description" id="intro_description"
+        <textarea name="intro_description" id="intro_description" data-description-start="true"
                   class="form-control @error('intro_description') is-invalid @enderror"
                   rows="3" maxlength="5000" required>{{ old('intro_description', $turtle?->intro_description ?? '') }}</textarea>
         @error('intro_description') <div class="invalid-feedback">{{ $message }}</div> @enderror
@@ -66,7 +69,7 @@
 
     <div class="col-12">
         <label for="full_description" class="form-label">Подробное описание *</label>
-        <textarea name="full_description" id="full_description"
+        <textarea name="full_description" id="full_description" data-description-start="true"
                   class="form-control @error('full_description') is-invalid @enderror"
                   rows="6" maxlength="10000" required>{{ old('full_description', $turtle?->full_description ?? '') }}</textarea>
         @error('full_description') <div class="invalid-feedback">{{ $message }}</div> @enderror
