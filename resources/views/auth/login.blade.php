@@ -11,7 +11,7 @@
                     @csrf
                     <div class="mb-3">
                         <label for="email" class="form-label">Электронная почта</label>
-                        <input id="email" name="email" type="email"
+                        <input id="email" name="email" type="email" data-block-cyrillic
                                class="form-control @error('email') is-invalid @enderror"
                                value="{{ old('email') }}" autocomplete="email" required>
                         @error('email')
@@ -20,7 +20,7 @@
                     </div>
                     <div class="mb-3">
                         <label for="password" class="form-label">Пароль</label>
-                        <input id="password" name="password" type="password"
+                        <input id="password" name="password" type="password" data-block-cyrillic
                                class="form-control @error('password') is-invalid @enderror"
                                autocomplete="current-password" required>
                         @error('password')
