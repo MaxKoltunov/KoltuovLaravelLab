@@ -5,7 +5,10 @@
         <input type="text" name="name" id="name"
                class="form-control @error('name') is-invalid @enderror"
                value="{{ old('name', $turtle?->name ?? '') }}"
-               maxlength="255" required>
+               maxlength="255" required
+               pattern="[А-Яа-яЁё]+( [А-Яа-яЁё]+)*"
+               title="Только русские буквы и пробелы, без цифр.">
+        <div class="form-text">Только русские буквы и пробелы, без цифр.</div>
         @error('name') <div class="invalid-feedback">{{ $message }}</div> @enderror
     </div>
 
@@ -15,7 +18,10 @@
                class="form-control @error('scientific_name') is-invalid @enderror"
                value="{{ old('scientific_name', $turtle?->scientific_name ?? '') }}"
                maxlength="255" required
+               pattern="[A-Za-z]+( [A-Za-z]+)*"
+               title="Только латинские буквы и пробелы, без цифр."
                placeholder="Testudo graeca">
+        <div class="form-text">Только латинские буквы и пробелы, без цифр.</div>
         @error('scientific_name') <div class="invalid-feedback">{{ $message }}</div> @enderror
     </div>
 

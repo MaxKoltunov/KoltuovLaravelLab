@@ -38,9 +38,9 @@ class TurtleController extends Controller
     {
         // Серверная валидация обязательна, даже если форма проверяется браузером.
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255', 'regex:/\A[А-Яа-яЁё]+(?: [А-Яа-яЁё]+)*\z/u'],
             'scientific_name' => [
-                'required', 'string', 'max:255',
+                'required', 'string', 'max:255', 'regex:/\A[A-Za-z]+(?: [A-Za-z]+)*\z/',
                 Rule::unique('turtles', 'scientific_name')->withoutTrashed(),
             ],
             'category' => ['required', Rule::in(['Морская', 'Пресноводная', 'Сухопутная'])],
@@ -50,6 +50,8 @@ class TurtleController extends Controller
             'catalogued_at' => ['nullable', 'date_format:Y-m-d'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ], [
+            'name.regex' => 'Название черепахи может содержать только русские буквы и пробелы, без цифр.',
+            'scientific_name.regex' => 'Латинское название может содержать только латинские буквы и пробелы, без цифр.',
             'scientific_name.unique' => 'Черепаха с таким латинским названием уже существует.',
             'image.image' => 'Выберите файл изображения.',
             'image.mimes' => 'Допустимы только JPG, PNG и WebP.',
@@ -95,9 +97,9 @@ class TurtleController extends Controller
         // Те же правила, что при создании, но собственное латинское
         // название разрешено оставлять без изменений.
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255', 'regex:/\A[А-Яа-яЁё]+(?: [А-Яа-яЁё]+)*\z/u'],
             'scientific_name' => [
-                'required', 'string', 'max:255',
+                'required', 'string', 'max:255', 'regex:/\A[A-Za-z]+(?: [A-Za-z]+)*\z/',
                 Rule::unique('turtles', 'scientific_name')
                     ->ignore($turtle->getKey())
                     ->withoutTrashed(),
@@ -109,6 +111,8 @@ class TurtleController extends Controller
             'catalogued_at' => ['nullable', 'date_format:Y-m-d'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ], [
+            'name.regex' => 'Название черепахи может содержать только русские буквы и пробелы, без цифр.',
+            'scientific_name.regex' => 'Латинское название может содержать только латинские буквы и пробелы, без цифр.',
             'scientific_name.unique' => 'Черепаха с таким латинским названием уже существует.',
             'image.image' => 'Выберите файл изображения.',
             'image.mimes' => 'Допустимы только JPG, PNG и WebP.',
