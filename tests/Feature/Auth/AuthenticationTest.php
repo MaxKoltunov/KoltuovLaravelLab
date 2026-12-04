@@ -84,6 +84,14 @@ class AuthenticationTest extends TestCase
         $this->assertDatabaseCount('users', 1);
     }
 
+    public function test_login_form_marks_email_and_password_for_cyrillic_blocking(): void
+    {
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee('id="email" name="email" type="email" data-block-cyrillic', false)
+            ->assertSee('id="password" name="password" type="password" data-block-cyrillic', false);
+    }
+
     public function test_user_can_login_and_logout(): void
     {
         $user = User::factory()->create([
