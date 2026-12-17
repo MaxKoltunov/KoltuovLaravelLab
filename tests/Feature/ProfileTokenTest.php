@@ -5,7 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Passport\ClientRepository;
-use phpseclib3\Crypt\RSA;
+use phpseclib4\Crypt\RSA;
 use Tests\TestCase;
 
 class ProfileTokenTest extends TestCase
