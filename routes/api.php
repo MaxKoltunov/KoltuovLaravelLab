@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\TurtleController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -7,3 +8,8 @@ use Illuminate\Support\Facades\Route;
 Route::get('/user', function (Request $request) {
     return $request->user()->only(['id', 'name', 'username']);
 })->middleware('auth:api');
+
+Route::middleware('auth:api')->group(function () {
+    Route::get('/turtles', [TurtleController::class, 'index']);
+    Route::get('/turtles/{turtle}', [TurtleController::class, 'show'])->withTrashed();
+});
