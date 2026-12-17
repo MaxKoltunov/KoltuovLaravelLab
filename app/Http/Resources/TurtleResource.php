@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Support\ApiFriendStatus;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -21,6 +22,7 @@ class TurtleResource extends JsonResource
             'image_url' => $this->image_path ? asset('storage/'.$this->image_path) : null,
             'catalogued_at' => $this->catalogued_at?->toDateString(),
             'user_id' => $this->user_id,
+            'is_friend' => ApiFriendStatus::forOwner($request, $this->user_id),
             'user' => $this->whenLoaded('user', fn () => [
                 'id' => $this->user->id,
                 'name' => $this->user->name,

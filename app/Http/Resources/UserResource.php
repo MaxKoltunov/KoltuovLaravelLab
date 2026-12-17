@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Support\ApiFriendStatus;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -15,6 +16,7 @@ class UserResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'username' => $this->username,
+            'is_friend' => ApiFriendStatus::forOwner($request, $this->id),
             // Личные данные доступны только самому владельцу аккаунта.
             'email' => $this->when($isSelf, $this->email),
             'is_admin' => $this->when($isSelf, $this->is_admin),
