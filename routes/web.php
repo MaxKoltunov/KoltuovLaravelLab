@@ -3,6 +3,7 @@
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\FeedController;
 use App\Http\Controllers\FriendshipController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TurtleController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -14,6 +15,12 @@ Route::resource('turtles', TurtleController::class)
     ->only(['index']);
 
 Route::middleware('auth')->group(function () {
+    Route::get('profile', [ProfileController::class, 'show'])->name('profile.show');
+    Route::post('profile/tokens', [ProfileController::class, 'storeToken'])
+        ->middleware('throttle:10,1')->name('profile.tokens.store');
+    Route::delete('profile/tokens/{token}', [ProfileController::class, 'destroyToken'])
+        ->name('profile.tokens.destroy');
+
     Route::post('turtles/{turtle}/comments', [CommentController::class, 'store'])->name('comments.store');
     Route::delete('comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
 

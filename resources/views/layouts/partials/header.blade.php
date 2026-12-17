@@ -31,6 +31,7 @@
                     @can('turtles.view-deleted')
                         <a href="{{ route('turtles.trash') }}" class="btn btn-outline-danger">Корзина</a>
                     @endcan
+                    <a href="{{ route('profile.show') }}" class="btn {{ request()->routeIs('profile.*') ? 'btn-primary' : 'btn-outline-primary' }}">Профиль</a>
                     <span class="text-muted">{{ auth()->user()->name }}
                         @can('turtles.view-deleted') <span class="badge text-bg-warning">Администратор</span> @endcan
                     </span>
