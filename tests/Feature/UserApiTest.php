@@ -53,6 +53,7 @@ class UserApiTest extends TestCase
             ->assertJsonPath('data.0.email', $actor->email)
             ->assertJsonPath('data.1.username', $other->username)
             ->assertJsonPath('data.1.turtles_count', 0)
+            ->assertJsonPath('data.1.turtles', [])
             ->assertJsonMissingPath('data.1.email')
             ->assertJsonMissingPath('data.1.is_admin')
             ->assertJsonMissingPath('data.1.password')
@@ -76,6 +77,8 @@ class UserApiTest extends TestCase
 
         $response = $this->postJson('/api/users', $this->registrationData(['is_admin' => true]))
             ->assertCreated()->assertJsonPath('data.username', 'new_zoologist')
+            ->assertJsonPath('data.turtles_count', 0)
+            ->assertJsonPath('data.turtles', [])
             ->assertJsonMissingPath('data.password');
 
         $created = User::where('username', 'new_zoologist')->firstOrFail();
@@ -181,5 +184,80 @@ class UserApiTest extends TestCase
         $updated = $actor->fresh();
         $this->assertTrue(Hash::check('new-password', $updated->password));
         $this->assertNull($updated->email_verified_at);
+    }
+    private function createTurtle(User $owner, string $scientificName): \App\Models\Turtle
+    {
+        return $owner->turtles()->create([
+            'name' => 'Черепаха',
+            'scientific_name' => $scientificName,
+            'category' => 'Пресноводная',
+            'short_description' => 'Краткое описание',
+            'intro_description' => 'Введение',
+            'full_description' => 'Полное описание',
+        ]);
+    }
+
+    public function test_user_api_includes_only_own_active_turtles_in_each_resource(): void
+    {
+        $actor = User::factory()->create();
+        $owner = User::factory()->create();
+        $first = $this->createTurtle($owner, 'Chelydra serpentina');
+        $second = $this->createTurtle($owner, 'Trachemys scripta');
+        $deleted = $this->createTurtle($owner, 'Chelonia mydas');
+        $deleted->delete();
+        $otherTurtle = $this->createTurtle($actor, 'Testudo graeca');
+
+        Passport::actingAs($actor);
+
+        $this->getJson('/api/users')
+            ->assertOk()
+            ->assertJsonPath('data.0.turtles_count', 1)
+            ->assertJsonPath('data.0.turtles.0.id', $otherTurtle->id)
+            ->assertJsonPath('data.1.turtles_count', 2)
+            ->assertJsonCount(2, 'data.1.turtles')
+            ->assertJsonPath('data.1.turtles.0.id', $first->id)
+            ->assertJsonPath('data.1.turtles.1.id', $second->id);
+
+        $this->getJson('/api/users/'.$owner->username)
+            ->assertOk()
+            ->assertJsonPath('data.turtles_count', 2)
+            ->assertJsonCount(2, 'data.turtles')
+            ->assertJsonPath('data.turtles.0.scientific_name', 'Chelydra serpentina')
+            ->assertJsonPath('data.turtles.0.full_description', 'Полное описание')
+            ->assertJsonPath('data.turtles.0.user.id', $owner->id)
+            ->assertJsonMissingPath('data.turtles.0.user.email')
+            ->assertJsonMissingPath('data.turtles.0.user.password');
+    }
+
+    public function test_update_response_includes_owned_turtles(): void
+    {
+        $actor = User::factory()->create();
+        $turtle = $this->createTurtle($actor, 'Testudo graeca');
+
+        Passport::actingAs($actor);
+
+        $this->putJson('/api/users/'.$actor->username, $this->updateData($actor, [
+            'name' => 'Обновлённое имя',
+        ]))->assertOk()
+            ->assertJsonPath('data.turtles_count', 1)
+            ->assertJsonPath('data.turtles.0.id', $turtle->id)
+            ->assertJsonPath('data.turtles.0.user.name', 'Обновлённое имя');
+    }
+
+    public function test_admin_user_catalog_also_contains_only_active_turtles(): void
+    {
+        $owner = User::factory()->create();
+        $deleted = $this->createTurtle($owner, 'Chelonia mydas');
+        $deleted->delete();
+
+        $admin = User::factory()->create();
+        $admin->is_admin = true;
+        $admin->save();
+        Passport::actingAs($admin);
+
+        $this->getJson('/api/users/'.$owner->username)
+            ->assertOk()
+            ->assertJsonPath('data.turtles_count', 0)
+            ->assertJsonPath('data.turtles', []);
     }
 }

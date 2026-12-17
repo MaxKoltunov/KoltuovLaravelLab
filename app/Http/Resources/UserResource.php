@@ -19,6 +19,7 @@ class UserResource extends JsonResource
             'email' => $this->when($isSelf, $this->email),
             'is_admin' => $this->when($isSelf, $this->is_admin),
             'turtles_count' => $this->whenCounted('turtles'),
+            'turtles' => TurtleResource::collection($this->whenLoaded('turtles')),
         ];
     }
 }
