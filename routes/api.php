@@ -11,5 +11,7 @@ Route::get('/user', function (Request $request) {
 
 Route::middleware('auth:api')->group(function () {
     Route::get('/turtles', [TurtleController::class, 'index']);
-    Route::get('/turtles/{turtle}', [TurtleController::class, 'show'])->withTrashed();
+    Route::get('/turtles/{turtle}', [TurtleController::class, 'show'])->withTrashed()->name('api.turtles.show');
+    Route::post('/turtles', [TurtleController::class, 'store']);
+    Route::put('/turtles/{turtle}', [TurtleController::class, 'update']);
 });
