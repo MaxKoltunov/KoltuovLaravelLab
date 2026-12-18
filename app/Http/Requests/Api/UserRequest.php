@@ -12,10 +12,10 @@ class UserRequest extends FormRequest
     public function authorize(): bool
     {
         $target = $this->route('user');
-        $actor = $this->user();
+        $actor = $this->user('api');
 
-        // Создавать обычные аккаунты можно с токеном; менять — только свой.
-        return $actor !== null && (! ($target instanceof User) || $actor->is($target));
+        // Создавать обычные аккаунты можно с токеном; менять — свой или любой от имени администратора.
+        return $actor !== null && (! ($target instanceof User) || $actor->is($target) || $actor->isAdmin());
     }
 
     public function rules(): array
@@ -39,12 +39,17 @@ class UserRequest extends FormRequest
                 : ['required', 'confirmed', Password::defaults()],
         ];
 
-        if ($updating) {
-            // Токен не должен позволять менять учётные данные без текущего пароля.
+        if ($updating && $this->user('api')->is($target)) {
+            // При изменении собственной почты или пароля требуется текущий пароль.
             $rules['current_password'] = [
                 Rule::requiredIf(fn () => $this->has('password') || $this->input('email') !== $target->email),
                 'nullable', 'string', 'current_password:api',
             ];
+        } elseif ($updating) {
+            // Администратор может изменить чужие имя, логин и почту, но не пароль.
+            $rules['password'] = ['missing'];
+            $rules['password_confirmation'] = ['missing'];
+            $rules['current_password'] = ['missing'];
         }
 
         return $rules;
@@ -57,6 +62,9 @@ class UserRequest extends FormRequest
             'username.unique' => 'Это имя пользователя уже занято.',
             'email.email' => 'Введите корректный адрес электронной почты.',
             'email.regex' => 'Введите полный адрес электронной почты, например name@gmail.com.',
+            'password.missing' => 'Изменить пароль может только владелец аккаунта.',
+            'password_confirmation.missing' => 'Нельзя передавать подтверждение чужого пароля.',
+            'current_password.missing' => 'При изменении чужого профиля текущий пароль не передаётся.',
             'current_password.required' => 'Для изменения почты или пароля укажите текущий пароль.',
             'current_password.current_password' => 'Текущий пароль указан неверно.',
         ];

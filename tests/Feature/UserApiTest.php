@@ -131,21 +131,87 @@ class UserApiTest extends TestCase
         $this->getJson('/api/users/updated_zoologist')->assertOk();
     }
 
-    public function test_user_cannot_update_another_account_even_as_admin(): void
+    public function test_user_cannot_update_another_account(): void
     {
         $actor = User::factory()->create();
         $other = User::factory()->create();
         Passport::actingAs($actor);
 
-        $this->putJson('/api/users/'.$other->username, $this->updateData($other))
-            ->assertForbidden();
+        $this->putJson('/api/users/'.$other->username, $this->updateData($other, [
+            'name' => 'Чужое имя',
+        ]))->assertForbidden();
 
-        $actor->is_admin = true;
-        $actor->save();
-        Passport::actingAs($actor);
+        $this->assertSame($other->name, $other->fresh()->name);
+    }
 
-        $this->putJson('/api/users/'.$other->username, $this->updateData($other))
-            ->assertForbidden();
+    public function test_admin_can_update_another_users_profile_without_current_password(): void
+    {
+        $admin = User::factory()->create();
+        $admin->is_admin = true;
+        $admin->save();
+        $other = User::factory()->create();
+        $oldUsername = $other->username;
+        $oldPassword = $other->password;
+        Passport::actingAs($admin);
+
+        $this->putJson('/api/users/'.$oldUsername, $this->updateData($other, [
+            'name' => 'Обновление зоолога',
+            'username' => 'zoologist_updated',
+            'email' => 'zoologist_updated@example.com',
+            'is_admin' => true,
+        ]))->assertOk()
+            ->assertJsonPath('data.id', $other->id)
+            ->assertJsonPath('data.name', 'Обновление зоолога')
+            ->assertJsonPath('data.username', 'zoologist_updated')
+            ->assertJsonMissingPath('data.email')
+            ->assertJsonMissingPath('data.password')
+            ->assertJsonMissingPath('data.remember_token');
+
+        $updated = $other->fresh();
+        $this->assertSame('zoologist_updated@example.com', $updated->email);
+        $this->assertSame($oldPassword, $updated->password);
+        $this->assertNull($updated->email_verified_at);
+        $this->assertFalse($updated->isAdmin());
+        $this->getJson('/api/users/'.$oldUsername)->assertNotFound();
+        $this->getJson('/api/users/zoologist_updated')->assertOk();
+    }
+
+    public function test_admin_cannot_change_another_users_password(): void
+    {
+        $admin = User::factory()->create();
+        $admin->is_admin = true;
+        $admin->save();
+        $other = User::factory()->create();
+        $oldPassword = $other->password;
+        Passport::actingAs($admin);
+
+        $this->putJson('/api/users/'.$other->username, $this->updateData($other, [
+            'name' => 'Не должно сохраниться',
+            'password' => 'new-password',
+            'password_confirmation' => 'new-password',
+            'current_password' => 'password',
+        ]))->assertUnprocessable()
+            ->assertJsonValidationErrors(['password', 'password_confirmation', 'current_password']);
+
+        $this->assertSame($oldPassword, $other->fresh()->password);
+        $this->assertSame($other->name, $other->fresh()->name);
+    }
+
+    public function test_admin_update_validates_unique_fields(): void
+    {
+        $admin = User::factory()->create();
+        $admin->is_admin = true;
+        $admin->save();
+        $other = User::factory()->create();
+        Passport::actingAs($admin);
+
+        $this->putJson('/api/users/'.$other->username, $this->updateData($other, [
+            'username' => $admin->username,
+            'email' => $admin->email,
+        ]))->assertUnprocessable()->assertJsonValidationErrors(['username', 'email']);
+
+        $this->assertSame($other->username, $other->fresh()->username);
+        $this->assertSame($other->email, $other->fresh()->email);
     }
 
     public function test_update_validates_unique_fields(): void

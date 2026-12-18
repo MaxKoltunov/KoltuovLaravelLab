@@ -37,7 +37,13 @@ class UserController extends Controller
 
     public function update(UserRequest $request, User $user): UserResource
     {
-        $user->fill($request->safe()->only(['name', 'username', 'email', 'password']));
+        $fields = ['name', 'username', 'email'];
+
+        if ($request->user('api')->is($user)) {
+            $fields[] = 'password';
+        }
+
+        $user->fill($request->safe()->only($fields));
 
         if ($user->isDirty('email')) {
             $user->email_verified_at = null;
