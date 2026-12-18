@@ -76,6 +76,11 @@ class TurtleController extends Controller
             'comments' => fn ($query) => $query->with('user')->orderBy('created_at')->orderBy('id'),
         ]);
 
+        // Обратная связь уже известна: проверка прав каждого комментария не требует новых запросов.
+        foreach ($turtle->comments as $comment) {
+            $comment->setRelation('turtle', $turtle);
+        }
+
         // Один запрос к списку друзей независимо от количества комментариев.
         $friendIds = $request->user()
             ? $request->user()->friends()->pluck('users.id')->map(fn ($id) => (int) $id)->all()

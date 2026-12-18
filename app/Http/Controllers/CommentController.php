@@ -7,9 +7,26 @@ use App\Models\Comment;
 use App\Models\Turtle;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
 
 class CommentController extends Controller
 {
+    public function edit(Comment $comment): View
+    {
+        Gate::authorize('comments.update', $comment);
+
+        return view('comments.edit', ['comment' => $comment, 'turtle' => $comment->turtle]);
+    }
+
+    public function update(CommentRequest $request, Comment $comment): RedirectResponse
+    {
+        $comment->update($request->safe()->only(['text']));
+
+        return redirect()
+            ->to(route('turtles.show', $comment->turtle).'#comment-'.$comment->id)
+            ->with('success', 'Комментарий обновлён.');
+    }
+
     /**
      * Автор может удалить свой комментарий, администратор — любой.
      */

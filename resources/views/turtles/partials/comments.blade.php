@@ -42,6 +42,13 @@
                                   class="d-block small text-muted">
                                 {{ $comment->created_at->format('d.m.Y H:i') }}
                             </time>
+                            @can('comments.update', $comment)
+                                <div class="mt-1">
+                                    <a href="{{ route('comments.edit', $comment) }}"
+                                       class="btn btn-sm btn-outline-primary py-0 px-2 small"
+                                       aria-label="Редактировать комментарий">Редактировать</a>
+                                </div>
+                            @endcan
                             @can('comments.delete', $comment)
                                 <form method="POST" action="{{ route('comments.destroy', $comment) }}"
                                       data-confirm="Вы уверены?" class="mt-1">

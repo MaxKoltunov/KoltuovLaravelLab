@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\Comment;
 use App\Models\Turtle;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
@@ -32,8 +33,13 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('comments.create', fn (User $user, Turtle $turtle): bool =>
             ! $turtle->trashed());
 
+        // Автор редактирует свой комментарий, администратор — любой к активной черепахе.
+        Gate::define('comments.update', fn (User $user, Comment $comment): bool =>
+            ($user->isAdmin() || $comment->user_id === $user->id)
+            && $comment->turtle !== null && ! $comment->turtle->trashed());
+
         // Автор удаляет собственный комментарий, администратор — любой.
-        Gate::define('comments.delete', fn (User $user, \App\Models\Comment $comment): bool =>
+        Gate::define('comments.delete', fn (User $user, Comment $comment): bool =>
             $user->isAdmin() || $comment->user_id === $user->id);
 
         Gate::define('turtles.update', fn (User $user, Turtle $turtle): bool =>

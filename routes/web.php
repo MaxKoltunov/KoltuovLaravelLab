@@ -22,6 +22,8 @@ Route::middleware('auth')->group(function () {
         ->name('profile.tokens.destroy');
 
     Route::post('turtles/{turtle}/comments', [CommentController::class, 'store'])->name('comments.store');
+    Route::get('comments/{comment}/edit', [CommentController::class, 'edit'])->name('comments.edit');
+    Route::put('comments/{comment}', [CommentController::class, 'update'])->name('comments.update');
     Route::delete('comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
 
     Route::get('users', [UserController::class, 'index'])->name('users.index');
